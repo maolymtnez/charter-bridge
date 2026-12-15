@@ -1,0 +1,16 @@
+{
+  "_note": "Copied from Charter_Bridge_Financial_Model (Assumptions sheet) and the pitch deck. Hypothetical classroom assumptions, not validated demand.",
+  "price_per_charter_per_year": 4000,
+  "paying_schools": {"year_1": 0, "year_2": 5, "year_3": 12},
+  "founder_wages": {"year_1": 0, "year_2": 10000, "year_3": 25000},
+  "employer_payroll_tax_rate": 0.0765,
+  "nonpayroll_costs_per_year": 11700,
+  "founder_equity": 20000,
+  "market_counts_used_in_deck": {
+    "brick_and_mortar_and_regional_charters": 164,
+    "cyber_charters": 14,
+    "school_districts": 500,
+    "source_in_deck": "Historical 2024-25 counts (to be verified)"
+  },
+  "tam_prices": {"charter": 4000, "cyber_charter": 12000, "district": 2500}
+}

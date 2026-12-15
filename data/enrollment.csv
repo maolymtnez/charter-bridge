@@ -1,0 +1,11 @@
+student_id,first_name,last_name,district,special_ed,entry_date,withdrawal_date
+S1001,Avery,Lin,Maple Valley SD,N,2026-08-25,
+S1002,Jordan,Ellis,Maple Valley SD,N,2026-08-25,2026-10-14
+S1003,Priya,Shah,Maple Valley SD,Y,2026-08-25,
+S1004,Marcus,Reed,Maple Valley SD,N,2026-09-02,
+S1005,Sofia,Cruz,Ridgeview Area SD,N,2026-08-25,
+S1006,Noah,Park,Ridgeview Area SD,N,2026-11-03,
+S1007,Liam,Ortiz,Ridgeview Area SD,Y,2026-08-25,
+S1008,Maya,Chen,Cedar Creek SD,N,2026-08-25,
+S1009,Ethan,Brooks,Cedar Creek SD,N,2026-08-25,2026-11-24
+S1010,Zoe,Patel,Cedar Creek SD,N,2026-08-25,

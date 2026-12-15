@@ -1,0 +1,9 @@
+Charter Bridge reconciliation for 2026-11 (fictional data)
+Students reviewed: 10 | Matched: 5 | Flagged: 5
+Expected $16,890.00 | Invoiced $14,367.00 | Paid $12,787.00
+  FLAG  S1010  Zoe Patel      Cedar Creek SD     Unpaid
+  FLAG  S1002  Jordan Ellis   Maple Valley SD    Billed but not enrolled
+  FLAG  S1003  Priya Shah     Maple Valley SD    Underbilled
+  FLAG  S1004  Marcus Reed    Maple Valley SD    Short payment
+  FLAG  S1006  Noah Park      Ridgeview Area SD  Not invoiced
+Excel workpaper saved to: output/reconciliation_2026-11.xlsx

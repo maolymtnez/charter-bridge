@@ -1,0 +1,35 @@
+Test run: 2026-12-15 01:59 UTC (Claude's cloud workspace, before upload)
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/cb/repo/charter-bridge
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 23 items
+
+tests/test_agents.py::test_financial_recalculation_matches_workbook PASSED [  4%]
+tests/test_agents.py::test_market_sizing_matches_deck PASSED             [  8%]
+tests/test_agents.py::test_live_counts_are_compared_with_deck PASSED     [ 13%]
+tests/test_agents.py::test_extract_collects_text_and_citations PASSED    [ 17%]
+tests/test_agents.py::test_free_api_counts_with_fake_data PASSED         [ 21%]
+tests/test_agents.py::test_missing_api_key_stops_with_clear_message PASSED [ 26%]
+tests/test_agents.py::test_agent_turn_logs_and_returns_sources PASSED    [ 30%]
+tests/test_reconcile.py::test_enrolled_all_month_is_billable PASSED      [ 34%]
+tests/test_reconcile.py::test_withdrawn_before_month_is_not_billable PASSED [ 39%]
+tests/test_reconcile.py::test_entered_mid_month_is_billed_full_month PASSED [ 43%]
+tests/test_reconcile.py::test_withdrawn_late_in_month_is_still_billed PASSED [ 47%]
+tests/test_reconcile.py::test_entered_after_month_is_not_billable PASSED [ 52%]
+tests/test_reconcile.py::test_special_education_rate_is_used PASSED      [ 56%]
+tests/test_reconcile.py::test_unknown_district_raises_error PASSED       [ 60%]
+tests/test_reconcile.py::test_withdrawn_student_billed_is_flagged PASSED [ 65%]
+tests/test_reconcile.py::test_special_ed_billed_at_regular_rate_is_underbilled PASSED [ 69%]
+tests/test_reconcile.py::test_short_payment_is_flagged PASSED            [ 73%]
+tests/test_reconcile.py::test_new_student_without_invoice_is_flagged PASSED [ 78%]
+tests/test_reconcile.py::test_unpaid_invoice_is_flagged PASSED           [ 82%]
+tests/test_reconcile.py::test_clean_students_match PASSED                [ 86%]
+tests/test_reconcile.py::test_totals PASSED                              [ 91%]
+tests/test_reconcile.py::test_summary_by_district PASSED                 [ 95%]
+tests/test_reconcile.py::test_excel_workpaper_is_created PASSED          [100%]
+
+============================== 23 passed in 0.38s ==============================
