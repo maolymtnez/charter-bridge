@@ -1,0 +1,28 @@
+name: Multi-agent research run
+
+# Runs only when you click "Run workflow" on GitHub (each run uses paid API credits).
+on:
+  workflow_dispatch:
+
+jobs:
+  agents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install requirements
+        run: pip install -r requirements.txt
+      - name: Run the four agents
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python agents/multi_agent.py
+      - name: Save logs, report and sources
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-run-results
+          path: |
+            logs/
+            outputs/
