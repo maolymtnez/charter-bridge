@@ -1,0 +1,25 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install requirements
+        run: pip install -r requirements.txt
+      - name: Run automated tests
+        run: pytest -v
+      - name: Run the November 2026 reconciliation (fictional data)
+        run: python reconcile.py --month 2026-11
+      - name: Save the Excel workpaper
+        uses: actions/upload-artifact@v4
+        with:
+          name: reconciliation-report
+          path: output/
