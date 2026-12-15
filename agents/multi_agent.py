@@ -117,8 +117,11 @@ def make_client():
 
 
 def extract(response):
-    """Return (text, sources) from a Claude response, including web-search citations."""
-    texts, sources = [], {}
+    """Return (text, sources) from a Claude response.
+
+    Each source is marked "cited" (Claude quoted it in the answer) or
+    "searched" (it appeared in search results but was not quoted)."""
+    texts, sources, cited = [], {}, set()
     for block in getattr(response, "content", []):
         btype = getattr(block, "type", "")
         if btype == "text":
@@ -127,6 +130,7 @@ def extract(response):
                 url = getattr(c, "url", None)
                 if url:
                     sources[url] = getattr(c, "title", "") or sources.get(url, "")
+                    cited.add(url)
         elif btype == "web_search_tool_result":
             content = getattr(block, "content", [])
             if isinstance(content, list):
@@ -134,10 +138,11 @@ def extract(response):
                     url = getattr(r, "url", None)
                     if url and url not in sources:
                         sources[url] = getattr(r, "title", "")
-    return "".join(texts).strip(), [{"url": u, "title": t} for u, t in sources.items()]
+    return "".join(texts).strip(), [{"url": u, "title": t, "use": "cited" if u in cited else "searched"}
+                                     for u, t in sources.items()]
 
 
-def ask_claude(client, log, agent, system, prompt, web_searches=0, max_tokens=1800):
+def ask_claude(client, log, agent, system, prompt, web_searches=0, max_tokens=8000):
     """One agent turn. Uses Claude's web search tool when web_searches > 0."""
     tools = [{"type": WEB_SEARCH_TOOL, "name": "web_search", "max_uses": web_searches}] if web_searches else []
     messages = [{"role": "user", "content": prompt}]
@@ -160,6 +165,8 @@ def ask_claude(client, log, agent, system, prompt, web_searches=0, max_tokens=18
                   output_tokens=getattr(usage, "output_tokens", None),
                   web_search_requests=getattr(server_use, "web_search_requests", None),
                   seconds=round(time.time() - started, 2), text=text, sources=sources)
+        if getattr(response, "stop_reason", None) == "max_tokens":
+            log.write(agent, "warning_answer_cut_off", max_tokens=max_tokens)
         if getattr(response, "stop_reason", None) != "pause_turn":
             break
         messages = messages + [{"role": "assistant", "content": response.content}]
@@ -250,15 +257,16 @@ def financial_agent(client, log, assumptions, checks):
 
 def reviewer_agent(client, log, results, checks):
     agent = "Reviewer Agent (orchestrator)"
-    unsourced = [r["agent"] for r in results if not r["sources"]]
+    unsourced = [r["agent"] for r in results if not any(s["use"] == "cited" for s in r["sources"])]
     log.write(agent, "source_check", agents_without_sources=unsourced)
-    bundle = "\n\n".join(f"## {r['agent']}\n{r['text']}\nSources: {json.dumps(r['sources'])}" for r in results)
+    bundle = "\n\n".join(f"## {r['agent']}\n{r['text']}\nCited sources: "
+                         f"{json.dumps([s for s in r['sources'] if s['use'] == 'cited'])}" for r in results)
     prompt = ("You are the reviewer. Below are three agents' findings and their sources.\n"
               f"{bundle}\n\nPython consistency checks: {json.dumps(checks)}\n"
               "Write: 1) Key findings that ARE supported by a listed source (name the source). "
               "2) Claims that are NOT supported or that conflict with each other. 3) A checklist of "
               "items the founder must verify herself before presenting. Do not add new facts.")
-    text, _ = ask_claude(client, log, agent, SYSTEM, prompt, web_searches=0, max_tokens=1500)
+    text, _ = ask_claude(client, log, agent, SYSTEM, prompt, web_searches=0, max_tokens=8000)
     return {"agent": agent, "text": text, "sources": [], "agents_without_sources": unsourced}
 
 
@@ -273,18 +281,23 @@ def write_report(stamp, live, checks, results, out_dir):
              "", "## Python financial and market recalculation", "```json", json.dumps(checks, indent=2), "```"]
     for r in results:
         lines += ["", f"## {r['agent']}", r["text"] or "_(no output)_"]
-        if r["sources"]:
-            lines += ["", "**Sources returned:**"] + [f"- [{s['title'] or s['url']}]({s['url']})" for s in r["sources"]]
+        cited = [s for s in r["sources"] if s["use"] == "cited"]
+        searched = [s for s in r["sources"] if s["use"] == "searched"]
+        if cited:
+            lines += ["", "**Sources cited in the answer:**"] + [f"- [{s['title'] or s['url']}]({s['url']})" for s in cited]
+        if searched:
+            lines += ["", f"<details><summary>Other search results consulted ({len(searched)})</summary>", ""] + \
+                     [f"- [{s['title'] or s['url']}]({s['url']})" for s in searched] + ["", "</details>"]
     report.write_text("\n".join(lines), encoding="utf-8")
     src = out_dir / f"sources_{stamp}.csv"
     with open(src, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["agent", "title", "url"])
+        w.writerow(["agent", "use", "title", "url"])
         if "source" in live:
-            w.writerow(["Market Research Agent (free API)", "NCES CCD via Urban Institute Education Data Portal", live["source"]])
+            w.writerow(["Market Research Agent (free API)", "data", "NCES CCD via Urban Institute Education Data Portal", live["source"]])
         for r in results:
             for s in r["sources"]:
-                w.writerow([r["agent"], s["title"], s["url"]])
+                w.writerow([r["agent"], s["use"], s["title"], s["url"]])
     return report, src
 
 
