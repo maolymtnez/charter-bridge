@@ -43,7 +43,8 @@ def test_extract_collects_text_and_citations():
     ])
     text, sources = ma.extract(response)
     assert text == "Fact one. Fact two."
-    assert {s["url"] for s in sources} == {"https://example.org/a", "https://example.org/b"}
+    assert {s["url"]: s["use"] for s in sources} == {"https://example.org/a": "searched",
+                                                     "https://example.org/b": "cited"}
 
 
 def test_free_api_counts_with_fake_data(monkeypatch, tmp_path):
@@ -71,6 +72,17 @@ def test_agent_turn_logs_and_returns_sources(tmp_path):
     client = NS(messages=NS(create=lambda **kw: fake_response))
     log = ma.RunLog(tmp_path)
     text, sources = ma.ask_claude(client, log, "Test Agent", "system", "prompt", web_searches=1)
-    assert text == "Answer" and sources == [{"url": "https://x.org", "title": "X"}]
+    assert text == "Answer" and sources == [{"url": "https://x.org", "title": "X", "use": "cited"}]
     events = [json.loads(line)["event"] for line in log.path.read_text().splitlines()]
     assert events == ["paid_api_request", "paid_api_response"]
+
+
+def test_cut_off_answer_is_logged(tmp_path):
+    fake_response = NS(content=[NS(type="text", text="Partial", citations=None)],
+                       stop_reason="max_tokens", model="test-model",
+                       usage=NS(input_tokens=10, output_tokens=8000, server_tool_use=None))
+    client = NS(messages=NS(create=lambda **kw: fake_response))
+    log = ma.RunLog(tmp_path)
+    ma.ask_claude(client, log, "Test Agent", "system", "prompt")
+    events = [json.loads(line)["event"] for line in log.path.read_text().splitlines()]
+    assert "warning_answer_cut_off" in events
